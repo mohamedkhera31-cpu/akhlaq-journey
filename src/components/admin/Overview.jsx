@@ -18,7 +18,7 @@ function Ring({ pct }) {
 }
 
 export default function Overview() {
-  const { state, lessons, files } = useApp();
+  const { state, lessons: lessonMeta, files } = useApp();
   const stats = state.students.map((s) => ({ s, st: studentStats(state, s.id) }));
   const tasks = stats.reduce((a, x) => a + x.st.tasks, 0);
   const total = stats.reduce((a, x) => a + x.st.totalTasks, 0);
@@ -27,8 +27,8 @@ export default function Overview() {
   const pct = total ? Math.round((tasks / total) * 100) : 0;
 
   const ids = WEEKS.flatMap((w) => [lessonId(w.id, 1), lessonId(w.id, 2)]);
-  const pptCount = ids.filter((i) => files[i] || lessons[i]?.embedUrl || lessons[i]?.pptUrl).length;
-  const zoomCount = ids.filter((i) => lessons[i]?.zoomUrl).length;
+  const pptCount = ids.filter((i) => files[i] || lessonMeta[i]?.embedUrl || lessonMeta[i]?.pptUrl).length;
+  const zoomCount = ids.filter((i) => lessonMeta[i]?.zoomUrl).length;
 
   return (
     <div className="space-y-6">
