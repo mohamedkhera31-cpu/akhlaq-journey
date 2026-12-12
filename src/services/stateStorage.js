@@ -11,8 +11,8 @@ export const defaultState = () => ({
   version: 1,
   pin: '1234',
   students: [
-    { id: 'abdulaziz', name: 'عبد العزيز', grade: 'السادس الابتدائي', level: 'leader' },
-    { id: 'yahya', name: 'يحيى', grade: 'الثالث الابتدائي', level: 'explorer' },
+    { id: 'abdulaziz', name: 'عبد العزيز', grade: 'الأول الإعدادي', level: 'leader' },
+    { id: 'yahya', name: 'يحيى', grade: 'الرابع الابتدائي', level: 'explorer' },
   ],
   // progress[studentId][weekId] = { l1, l2, hadith, scenario, challenge, days[7], note }
   progress: {},
@@ -25,7 +25,11 @@ export const localStateAdapter = {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return defaultState();
-      return { ...defaultState(), ...JSON.parse(raw) };
+      const st = { ...defaultState(), ...JSON.parse(raw) };
+      // ترحيل: تحديث المرحلة للطالبين الافتراضيين إن لم تُعدَّل يدوياً
+      const MIGRATE = { abdulaziz: ['السادس الابتدائي', 'الأول الإعدادي'], yahya: ['الثالث الابتدائي', 'الرابع الابتدائي'] };
+      st.students = st.students.map((s) => (MIGRATE[s.id] && s.grade === MIGRATE[s.id][0] ? { ...s, grade: MIGRATE[s.id][1] } : s));
+      return st;
     } catch {
       return defaultState();
     }
