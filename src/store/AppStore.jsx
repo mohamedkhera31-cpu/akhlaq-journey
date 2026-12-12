@@ -4,6 +4,8 @@ import { fileStore } from '../services/fileStorage.js';
 import { emptyEntry } from '../lib/progress.js';
 
 const Ctx = createContext(null);
+// يحوّل الأرقام العربية/الفارسية (٠-٩ ۰-۹) إلى لاتينية ويحذف المسافات
+const normDigits = (v) => String(v).replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 1776).trim();
 export const useApp = () => useContext(Ctx);
 
 function reducer(state, a) {
@@ -91,7 +93,7 @@ export function AppProvider({ children }) {
     () => ({
       loginStudent: (studentId) => { const s = { role: 'student', studentId }; sessionStore.save(s); setSession(s); },
       loginAdmin: (pin) => {
-        if (String(pin) === String(state.pin)) { const s = { role: 'admin' }; sessionStore.save(s); setSession(s); return true; }
+        if (normDigits(pin) === normDigits(state.pin)) { const s = { role: 'admin' }; sessionStore.save(s); setSession(s); return true; }
         return false;
       },
       logout: () => { sessionStore.save(null); setSession(null); window.location.hash = '#/'; },
@@ -100,7 +102,7 @@ export function AppProvider({ children }) {
       addStudent: (student) => dispatch({ type: 'ADD_STUDENT', student }),
       updateStudent: (id, patch) => dispatch({ type: 'UPDATE_STUDENT', id, patch }),
       deleteStudent: (id) => dispatch({ type: 'DELETE_STUDENT', id }),
-      setPin: (pin) => dispatch({ type: 'PIN', pin }),
+      setPin: (pin) => dispatch({ type: 'PIN', pin: normDigits(pin) }),
       replaceAll: (s) => dispatch({ type: 'REPLACE', state: { ...defaultState(), ...s } }),
     }),
     [state.pin]
